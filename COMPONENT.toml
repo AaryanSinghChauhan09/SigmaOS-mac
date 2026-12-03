@@ -3,7 +3,7 @@ name = "SigmaOS-omamac"
 tier = 2
 stability = "beta"
 language = "rust"
-description = "Omarchy mac component for SigmaOS"
+description = "SigmaOS mac component for SigmaOS"
 upstream = []
 
 [contract]
