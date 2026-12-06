@@ -1,6 +1,6 @@
 # SigmaOS-omamac
 
-Omarchy mac component for SigmaOS
+SigmaOS mac component
 
 - **Category:** Developer Tools
 - **Engine:** common_lib
