@@ -1,8 +1,8 @@
-// Integration test for SigmaOS-omamac
+// Integration test for SigmaOS-mac
 // Verifies the crate builds and links as a dependency.
 #![allow(unused_imports)]
 
-use omamac as _;
+use mac as _;
 
 #[test]
 fn crate_links_and_runs() {

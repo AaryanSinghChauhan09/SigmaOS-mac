@@ -1,14 +1,14 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
-//! SigmaOS-omamac: omamac component model.
+//! SigmaOS-mac: mac component model.
 //!
-//! Real implementation: omamac_items, events, validation, deterministic storage.
+//! Real implementation: mac_items, events, validation, deterministic storage.
 //! Replaces the placeholder stub.
 
 use std::collections::BTreeMap;
 use std::fmt;
 
 #[derive(Debug, Clone, PartialEq, Eq)]
-pub struct OmamacItem {
+pub struct MacItem {
     pub id: String,
     pub name: String,
     pub kind: String,
@@ -24,19 +24,19 @@ pub struct Event {
 }
 
 #[derive(Debug)]
-pub enum OmamacError {
-    EmptyOmamacItemName,
-    DuplicateOmamacItem(String),
+pub enum MacError {
+    EmptyMacItemName,
+    DuplicateMacItem(String),
     EmptyEventSubject,
     Io(std::io::Error),
     CorruptLine(usize),
 }
 
-impl fmt::Display for OmamacError {
+impl fmt::Display for MacError {
     fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
         match self {
-            Self::EmptyOmamacItemName => write!(f, "omamac_item name must not be empty"),
-            Self::DuplicateOmamacItem(id) => write!(f, "duplicate omamac_item {:?}", id),
+            Self::EmptyMacItemName => write!(f, "mac_item name must not be empty"),
+            Self::DuplicateMacItem(id) => write!(f, "duplicate mac_item {:?}", id),
             Self::EmptyEventSubject => write!(f, "event subject must not be empty"),
             Self::Io(e) => write!(f, "io error: {e}"),
             Self::CorruptLine(n) => write!(f, "corrupt store line {n}"),
@@ -44,46 +44,46 @@ impl fmt::Display for OmamacError {
     }
 }
 
-impl std::error::Error for OmamacError {}
+impl std::error::Error for MacError {}
 
-pub struct Omamac {
+pub struct Mac {
     pub name: String,
-    omamac_items: BTreeMap<String, OmamacItem>,
+    mac_items: BTreeMap<String, MacItem>,
     events: BTreeMap<String, Event>,
 }
 
-impl Omamac {
+impl Mac {
     pub fn new(name: impl Into<String>) -> Self {
         Self {
             name: name.into(),
-            omamac_items: BTreeMap::new(),
+            mac_items: BTreeMap::new(),
             events: BTreeMap::new(),
         }
     }
 
-    pub fn add_omamac_item(&mut self, item: OmamacItem) -> Result<(), OmamacError> {
+    pub fn add_mac_item(&mut self, item: MacItem) -> Result<(), MacError> {
         if item.name.trim().is_empty() {
-            return Err(OmamacError::EmptyOmamacItemName);
+            return Err(MacError::EmptyMacItemName);
         }
         let id = item.id.clone();
-        if self.omamac_items.contains_key(&id) {
-            return Err(OmamacError::DuplicateOmamacItem(id.clone()));
+        if self.mac_items.contains_key(&id) {
+            return Err(MacError::DuplicateMacItem(id.clone()));
         }
-        self.omamac_items.insert(id, item);
+        self.mac_items.insert(id, item);
         Ok(())
     }
 
-    pub fn omamac_item_count(&self) -> usize {
-        self.omamac_items.len()
+    pub fn mac_item_count(&self) -> usize {
+        self.mac_items.len()
     }
 
-    pub fn get_omamac_item(&self, id: &str) -> Option<&OmamacItem> {
-        self.omamac_items.get(id)
+    pub fn get_mac_item(&self, id: &str) -> Option<&MacItem> {
+        self.mac_items.get(id)
     }
 
-    pub fn add_event(&mut self, event: Event) -> Result<(), OmamacError> {
+    pub fn add_event(&mut self, event: Event) -> Result<(), MacError> {
         if event.subject.trim().is_empty() {
-            return Err(OmamacError::EmptyEventSubject);
+            return Err(MacError::EmptyEventSubject);
         }
         self.events.insert(event.id.clone(), event);
         Ok(())
@@ -97,8 +97,8 @@ impl Omamac {
         self.events.get(id)
     }
     /// Iterate all items in deterministic (id-sorted) order.
-    pub fn omamac_items(&self) -> impl Iterator<Item = &OmamacItem> {
-        self.omamac_items.values()
+    pub fn mac_items(&self) -> impl Iterator<Item = &MacItem> {
+        self.mac_items.values()
     }
 
     /// Iterate all events in deterministic (id-sorted) order.
@@ -111,7 +111,7 @@ impl Omamac {
     pub fn save_to(&self, path: &std::path::Path) -> std::io::Result<()> {
         let flat = |s: &str| s.replace(['\t', '\n', '\r'], " ");
         let mut out = String::new();
-        for it in self.omamac_items.values() {
+        for it in self.mac_items.values() {
             out.push_str(&format!(
                 "M\t{}\t{}\t{}\t{}\n",
                 flat(&it.id),
@@ -137,20 +137,20 @@ impl Omamac {
 
     /// Load items and events previously written by `save_to`.
     /// Missing files yield an empty store; malformed lines are rejected.
-    pub fn load_from(path: &std::path::Path) -> Result<Self, OmamacError> {
+    pub fn load_from(path: &std::path::Path) -> Result<Self, MacError> {
         let mut store = Self::new("default");
         let text = match std::fs::read_to_string(path) {
             Ok(t) => t,
             Err(e) if e.kind() == std::io::ErrorKind::NotFound => return Ok(store),
-            Err(e) => return Err(OmamacError::Io(e)),
+            Err(e) => return Err(MacError::Io(e)),
         };
         for (lineno, line) in text.lines().enumerate() {
-            let bad = || OmamacError::CorruptLine(lineno + 1);
+            let bad = || MacError::CorruptLine(lineno + 1);
             let fields: Vec<&str> = line.split('\t').collect();
             match fields.as_slice() {
                 ["M", id, name, kind, detail] => {
                     store
-                        .add_omamac_item(OmamacItem {
+                        .add_mac_item(MacItem {
                             id: (*id).into(),
                             name: (*name).into(),
                             kind: (*kind).into(),
@@ -180,8 +180,8 @@ impl Omamac {
 mod tests {
     use super::*;
 
-    fn sample_omamac_item(id: &str, name: &str) -> OmamacItem {
-        OmamacItem {
+    fn sample_mac_item(id: &str, name: &str) -> MacItem {
+        MacItem {
             id: id.into(),
             name: name.into(),
             kind: "default".into(),
@@ -191,37 +191,36 @@ mod tests {
 
     #[test]
     fn test_create() {
-        let m = Omamac::new("Omamac");
-        assert_eq!(m.name, "Omamac");
-        assert_eq!(m.omamac_item_count(), 0);
+        let m = Mac::new("Mac");
+        assert_eq!(m.name, "Mac");
+        assert_eq!(m.mac_item_count(), 0);
         assert_eq!(m.event_count(), 0);
     }
 
     #[test]
-    fn test_add_omamac_item() {
-        let mut m = Omamac::new("Omamac");
-        m.add_omamac_item(sample_omamac_item("a1", "Alpha"))
-            .unwrap();
-        assert_eq!(m.omamac_item_count(), 1);
-        assert!(m.get_omamac_item("a1").is_some());
+    fn test_add_mac_item() {
+        let mut m = Mac::new("Mac");
+        m.add_mac_item(sample_mac_item("a1", "Alpha")).unwrap();
+        assert_eq!(m.mac_item_count(), 1);
+        assert!(m.get_mac_item("a1").is_some());
     }
 
     #[test]
     fn test_empty_name_rejected() {
-        let mut m = Omamac::new("Omamac");
-        assert!(m.add_omamac_item(sample_omamac_item("x", "   ")).is_err());
+        let mut m = Mac::new("Mac");
+        assert!(m.add_mac_item(sample_mac_item("x", "   ")).is_err());
     }
 
     #[test]
     fn test_duplicate_rejected() {
-        let mut m = Omamac::new("Omamac");
-        m.add_omamac_item(sample_omamac_item("x", "One")).unwrap();
-        assert!(m.add_omamac_item(sample_omamac_item("x", "Two")).is_err());
+        let mut m = Mac::new("Mac");
+        m.add_mac_item(sample_mac_item("x", "One")).unwrap();
+        assert!(m.add_mac_item(sample_mac_item("x", "Two")).is_err());
     }
 
     #[test]
     fn test_event_validation() {
-        let mut m = Omamac::new("Omamac");
+        let mut m = Mac::new("Mac");
         let bad = Event {
             id: "e1".into(),
             subject: "".into(),

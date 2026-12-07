@@ -1,8 +1,8 @@
-//! SigmaOS-mac — CLI over the persistent omamac-item store.
+//! SigmaOS-mac — CLI over the persistent mac-item store.
 //!
 //! Commands:
-//!   omamac-item add <id> <name> [kind] [detail]
-//!   omamac-item list
+//!   mac-item add <id> <name> [kind] [detail]
+//!   mac-item list
 //!   event add <id> <subject> [detail] [timestamp]
 //!   event list
 //!   stats
@@ -14,7 +14,7 @@ use std::path::PathBuf;
 use std::process::ExitCode;
 use std::time::{SystemTime, UNIX_EPOCH};
 
-use omamac::{Event, Omamac, OmamacItem};
+use mac::{Event, Mac, MacItem};
 
 fn fail(msg: impl std::fmt::Display) -> ExitCode {
     eprintln!("sigmaos-mac: {msg}");
@@ -26,8 +26,8 @@ fn usage() -> ! {
         "usage: sigmaos-mac [--store PATH] <command>\n\
          \n\
          commands:\n\
-         \x20 omamac-item add <id> <name> [kind] [detail]\n\
-         \x20 omamac-item list\n\
+         \x20 mac-item add <id> <name> [kind] [detail]\n\
+         \x20 mac-item list\n\
          \x20 event add <id> <subject> [detail] [timestamp]\n\
          \x20 event list\n\
          \x20 stats"
@@ -81,7 +81,7 @@ fn main() -> ExitCode {
         Ok(v) => v,
         Err(code) => return code,
     };
-    let mut store = match Omamac::load_from(&path) {
+    let mut store = match Mac::load_from(&path) {
         Ok(s) => s,
         Err(e) => return fail(format!("cannot load {}: {e}", path.display())),
     };
@@ -92,7 +92,7 @@ fn main() -> ExitCode {
 
     let mut dirty = false;
     match cmd {
-        "omamac-item" => match rest.first().map(String::as_str) {
+        "mac-item" => match rest.first().map(String::as_str) {
             Some("add") => {
                 let (id, name) = match (rest.get(1), rest.get(2)) {
                     (Some(i), Some(n)) => (i.clone(), n.clone()),
@@ -100,7 +100,7 @@ fn main() -> ExitCode {
                 };
                 let kind = rest.get(3).cloned().unwrap_or_else(|| "default".into());
                 let detail = rest.get(4).cloned().unwrap_or_default();
-                match store.add_omamac_item(OmamacItem {
+                match store.add_mac_item(MacItem {
                     id,
                     name,
                     kind,
@@ -111,7 +111,7 @@ fn main() -> ExitCode {
                 }
             }
             Some("list") => {
-                for it in store.omamac_items() {
+                for it in store.mac_items() {
                     println!("{}\t{}\t{}\t{}", it.id, it.name, it.kind, it.detail);
                 }
             }
@@ -149,7 +149,7 @@ fn main() -> ExitCode {
             _ => usage(),
         },
         "stats" => {
-            println!("omamac-items: {}", store.omamac_item_count());
+            println!("mac-items: {}", store.mac_item_count());
             println!("events: {}", store.event_count());
         }
         _ => usage(),
