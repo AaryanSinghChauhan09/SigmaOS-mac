@@ -1,6 +1,6 @@
 ---
 name: sigmaos-mac-maintenance
-description: Maintain SigmaOS-mac (system): SigmaOS mac component for SigmaOS
+description: "Maintain SigmaOS-mac (system): SigmaOS mac component for SigmaOS"
 ---
 
 # SigmaOS-mac Maintenance & Parity Skill
