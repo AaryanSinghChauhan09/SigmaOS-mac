@@ -1,6 +1,6 @@
 # SigmaOS-mac
 
-SigmaOS mac component for SigmaOS
+mac — multicall CLI over system backend(s).
 
 ## Overview
 
