@@ -3,7 +3,7 @@ name = "sigmaos-mac"
 tier = 2
 stability = "beta"
 language = "rust"
-description = "SigmaOS mac component for SigmaOS"
+description = "mac — multicall CLI over system backend(s)"
 upstream = []
 
 [contract]
