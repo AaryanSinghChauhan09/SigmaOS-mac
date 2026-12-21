@@ -1,6 +1,6 @@
 # SigmaOS-mac Component Wiki
 
-SigmaOS mac component for SigmaOS
+mac — multicall CLI over system backend(s)
 
 ## Component contract
 
