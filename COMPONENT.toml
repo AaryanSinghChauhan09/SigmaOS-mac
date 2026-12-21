@@ -7,7 +7,7 @@ description = "mac — multicall CLI over system backend(s)"
 upstream = []
 
 [contract]
-provides = ["component"]
+provides = ["sigmaos-mac"]
 depends_on = ["SigmaOS-system"]
 
 [maturity]
