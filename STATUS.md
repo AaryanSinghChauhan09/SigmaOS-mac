@@ -4,7 +4,7 @@
 
 ## 1. Current Working Status
 
-- **Description:** SigmaOS mac component for SigmaOS
+- **Description:** mac — multicall CLI over system backend(s)
 - **Working State:** **Implemented & Tested**
 - **Component Metadata:** Name `sigmaos-mac` · Version `0.1.0` · Kind `common_lib` · Category `Developer Tools`
 - **Declared Maturity:** `Implemented` | **Active Registry (`COMPONENTS-ACTIVE.toml`):** No
