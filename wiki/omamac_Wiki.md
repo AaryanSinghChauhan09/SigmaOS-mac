@@ -4,7 +4,7 @@ mac — multicall CLI over system backend(s)
 
 ## Component contract
 
-- **Provides:** component
+- **Provides:** `sigmaos-mac`
 - **Depends on:** SigmaOS-system
 - **Maturity:** Implemented
 - **Language:** rust
