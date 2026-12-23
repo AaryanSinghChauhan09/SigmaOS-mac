@@ -1,5 +1,5 @@
 [component]
-name = "sigmaos-mac"
+name = "SigmaOS-mac"
 tier = 2
 stability = "beta"
 language = "rust"
