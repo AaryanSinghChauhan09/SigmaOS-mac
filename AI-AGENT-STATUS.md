@@ -7,11 +7,11 @@ state. Regenerate rather than hand-editing; per-repo truth lives in
 ## Current working status
 
 - **Component:** SigmaOS-mac
-- **Description:** mac — multicall CLI over system backend(s)
+- **Description:** Multicall CLI over system backend(s)
 - **Implementation:** Rust — 4 source file(s), ~504 LOC + 1 shell script(s), ~78 LOC
 - **Language:** rust · **Maturity:** Implemented
 - **Tests:** `tests/` present · **CI workflows:** 3
-- **Last commit:** fix: define root before repo_of so check resolves deps under set -u (2026-12-22)
+- **Last commit:** chore(manifest): align component.name with repository name (2026-12-23)
 - **Working tree:** clean
 
 ## Connection status
