@@ -3,7 +3,7 @@ name = "sigmaos-mac"
 tier = 2
 stability = "beta"
 language = "rust"
-description = "mac — multicall CLI over system backend(s)"
+description = "Multicall CLI over system backend(s)"
 license = "GPL-3.0-or-later"
 upstream = []
 

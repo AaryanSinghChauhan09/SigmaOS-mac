@@ -3,7 +3,7 @@ name = "sigmaos-mac"
 version = "0.1.0"
 edition = "2021"
 license = "GPL-3.0-or-later"
-description = "mac — multicall CLI over system backend(s)"
+description = "Multicall CLI over system backend(s)"
 
 [lib]
 name = "mac"
